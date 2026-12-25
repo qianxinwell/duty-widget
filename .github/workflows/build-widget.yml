@@ -1,0 +1,46 @@
+name: build-widget
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build widget extension
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project DutyWidget.xcodeproj \
+            -scheme DutyHost \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Collect appex
+        run: |
+          APPEX=$(find "$GITHUB_WORKSPACE/build/Build/Products/Release-iphoneos" -name "widgetExtension.appex" -type d | head -1)
+          echo "APPEX=$APPEX"
+          ls -la "$APPEX"
+          file "$APPEX/widgetExtension"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp -R "$APPEX" "$GITHUB_WORKSPACE/out/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: widgetExtension-appex
+          path: out/widgetExtension.appex
