@@ -9,6 +9,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     MARKETING_VERSION: "6.5.0"
     CURRENT_PROJECT_VERSION: "1"
+    DEBUG_INFORMATION_FORMAT: dwarf
 targets:
   DutyHost:
     type: application
@@ -24,7 +25,7 @@ targets:
         UILaunchScreen: {}
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: cn.qsfty.dutyhost
+        PRODUCT_BUNDLE_IDENTIFIER: cn.qsfty.duty
         PRODUCT_NAME: DutyHost
     dependencies:
       - target: DutyWidgetExt
